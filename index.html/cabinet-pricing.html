@@ -1,0 +1,1341 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Cabinet Maker Pricing System</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: 'Segoe UI', sans-serif; background: #f0f2f5; color: #222; font-size: 14px; }
+
+  header {
+    background: #1a2744;
+    color: white;
+    padding: 16px 24px;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.3);
+  }
+  header h1 { font-size: 20px; font-weight: 600; }
+  header span { font-size: 13px; opacity: 0.6; margin-left: auto; }
+
+  nav {
+    background: #243354;
+    display: flex;
+    gap: 0;
+    padding: 0 24px;
+  }
+  nav button {
+    background: none;
+    border: none;
+    color: rgba(255,255,255,0.6);
+    padding: 12px 20px;
+    cursor: pointer;
+    font-size: 13px;
+    font-weight: 500;
+    border-bottom: 3px solid transparent;
+    transition: all 0.2s;
+  }
+  nav button:hover { color: white; }
+  nav button.active { color: white; border-bottom-color: #4a9eff; }
+
+  .page { display: none; padding: 24px; max-width: 1200px; margin: 0 auto; }
+  .page.active { display: block; }
+
+  .card {
+    background: white;
+    border-radius: 8px;
+    box-shadow: 0 1px 4px rgba(0,0,0,0.1);
+    margin-bottom: 20px;
+  }
+  .card-header {
+    padding: 16px 20px;
+    border-bottom: 1px solid #eee;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+  .card-header h2 { font-size: 15px; font-weight: 600; }
+  .card-body { padding: 20px; }
+
+  .btn {
+    padding: 8px 16px;
+    border-radius: 5px;
+    border: none;
+    cursor: pointer;
+    font-size: 13px;
+    font-weight: 500;
+    transition: all 0.15s;
+  }
+  .btn:disabled { opacity: 0.5; cursor: not-allowed; }
+  .btn-primary { background: #1a2744; color: white; }
+  .btn-primary:hover:not(:disabled) { background: #243354; }
+  .btn-success { background: #1e7e34; color: white; }
+  .btn-success:hover:not(:disabled) { background: #155724; }
+  .btn-danger { background: #dc3545; color: white; font-size: 12px; padding: 5px 10px; }
+  .btn-danger:hover:not(:disabled) { background: #b02a37; }
+  .btn-warning { background: #f0ad4e; color: #333; font-size: 12px; padding: 5px 10px; }
+  .btn-warning:hover:not(:disabled) { background: #e09935; }
+  .btn-outline { background: white; border: 1px solid #ccc; color: #333; }
+  .btn-outline:hover:not(:disabled) { background: #f5f5f5; }
+  .btn-sm { padding: 5px 10px; font-size: 12px; }
+
+  table { width: 100%; border-collapse: collapse; }
+  th { background: #f8f9fa; text-align: left; padding: 10px 12px; font-size: 12px; font-weight: 600; color: #555; border-bottom: 1px solid #dee2e6; text-transform: uppercase; letter-spacing: 0.03em; }
+  td { padding: 10px 12px; border-bottom: 1px solid #f0f0f0; vertical-align: middle; }
+  tr:last-child td { border-bottom: none; }
+  tr:hover td { background: #fafbfc; }
+
+  .form-row { display: flex; gap: 12px; flex-wrap: wrap; align-items: flex-end; margin-bottom: 12px; }
+  .form-group { display: flex; flex-direction: column; gap: 4px; }
+  .form-group label { font-size: 12px; font-weight: 600; color: #555; }
+  .form-group input, .form-group select {
+    padding: 8px 10px;
+    border: 1px solid #ccc;
+    border-radius: 5px;
+    font-size: 13px;
+    background: white;
+    min-width: 140px;
+  }
+  .form-group input:focus, .form-group select:focus {
+    outline: none;
+    border-color: #4a9eff;
+    box-shadow: 0 0 0 2px rgba(74,158,255,0.15);
+  }
+  .form-group.flex-1 { flex: 1; min-width: 160px; }
+
+  .category-badge {
+    display: inline-block;
+    padding: 3px 8px;
+    border-radius: 12px;
+    font-size: 11px;
+    font-weight: 600;
+  }
+  .cat-sheet { background: #dbeafe; color: #1e40af; }
+  .cat-timber { background: #dcfce7; color: #166534; }
+  .cat-hardware { background: #fef3c7; color: #92400e; }
+  .cat-finish { background: #fce7f3; color: #9d174d; }
+  .cat-door { background: #ede9fe; color: #5b21b6; }
+
+  .quote-line {
+    display: flex;
+    gap: 10px;
+    align-items: center;
+    padding: 10px;
+    background: #f8f9fa;
+    border-radius: 6px;
+    margin-bottom: 8px;
+    flex-wrap: wrap;
+  }
+  .quote-line select { flex: 2; min-width: 200px; }
+  .quote-line input { flex: 0 0 90px; }
+  .quote-line .line-total { flex: 0 0 100px; text-align: right; font-weight: 600; color: #1a2744; }
+  .quote-line .btn-danger { flex: 0 0 auto; }
+
+  .summary-box {
+    background: #1a2744;
+    color: white;
+    border-radius: 8px;
+    padding: 20px;
+  }
+  .summary-row {
+    display: flex;
+    justify-content: space-between;
+    padding: 8px 0;
+    border-bottom: 1px solid rgba(255,255,255,0.1);
+    font-size: 14px;
+  }
+  .summary-row:last-child { border-bottom: none; }
+  .summary-row.total { font-size: 18px; font-weight: 700; padding-top: 12px; }
+  .summary-row.total span:last-child { color: #4ade80; }
+
+  .alert { padding: 10px 14px; border-radius: 6px; margin-bottom: 12px; font-size: 13px; }
+  .alert-info { background: #dbeafe; color: #1e40af; border: 1px solid #bfdbfe; }
+  .alert-success { background: #dcfce7; color: #166534; border: 1px solid #bbf7d0; }
+  .alert-error { background: #fee2e2; color: #991b1b; border: 1px solid #fecaca; }
+
+  .search-bar {
+    padding: 8px 10px;
+    border: 1px solid #ccc;
+    border-radius: 5px;
+    font-size: 13px;
+    width: 220px;
+  }
+
+  .filter-tabs { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 16px; }
+  .filter-tab {
+    padding: 5px 12px;
+    border-radius: 16px;
+    border: 1px solid #ddd;
+    background: white;
+    cursor: pointer;
+    font-size: 12px;
+    font-weight: 500;
+    transition: all 0.15s;
+  }
+  .filter-tab.active { background: #1a2744; color: white; border-color: #1a2744; }
+
+  .quote-meta { display: flex; gap: 12px; flex-wrap: wrap; }
+  .quote-meta .form-group input { min-width: 180px; }
+
+  @media print {
+    nav, .no-print { display: none !important; }
+    header { background: #1a2744 !important; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+    .page { display: block !important; }
+    #page-prices { display: none !important; }
+    #page-settings { display: none !important; }
+    body { background: white; }
+    .card { box-shadow: none; border: 1px solid #ddd; }
+    .summary-box { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  }
+
+  .modal-overlay {
+    display: none;
+    position: fixed;
+    inset: 0;
+    background: rgba(0,0,0,0.5);
+    z-index: 1000;
+    align-items: center;
+    justify-content: center;
+  }
+  .modal-overlay.open { display: flex; }
+  .modal {
+    background: white;
+    border-radius: 10px;
+    padding: 24px;
+    width: 480px;
+    max-width: 95vw;
+    box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+  }
+  .modal h3 { font-size: 16px; margin-bottom: 16px; }
+  .modal .form-row { flex-direction: column; gap: 12px; }
+  .modal .form-group { flex-direction: column; }
+  .modal .form-group input, .modal .form-group select { width: 100%; min-width: unset; }
+  .modal-footer { display: flex; gap: 8px; justify-content: flex-end; margin-top: 20px; }
+
+  .stat-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 16px; margin-bottom: 20px; }
+  .stat-card { background: white; border-radius: 8px; padding: 16px 20px; box-shadow: 0 1px 4px rgba(0,0,0,0.1); }
+  .stat-card .label { font-size: 11px; font-weight: 600; color: #888; text-transform: uppercase; letter-spacing: 0.05em; }
+  .stat-card .value { font-size: 24px; font-weight: 700; color: #1a2744; margin-top: 4px; }
+  .stat-card .sub { font-size: 12px; color: #888; margin-top: 2px; }
+
+  .empty-state { text-align: center; padding: 40px; color: #888; }
+  .empty-state p { font-size: 14px; }
+
+  /* Loading overlay */
+  #loading-overlay {
+    display: none;
+    position: fixed;
+    inset: 0;
+    background: rgba(255,255,255,0.85);
+    z-index: 2000;
+    align-items: center;
+    justify-content: center;
+    flex-direction: column;
+    gap: 16px;
+  }
+  #loading-overlay.show { display: flex; }
+  .spinner {
+    width: 40px; height: 40px;
+    border: 4px solid #e5e7eb;
+    border-top-color: #1a2744;
+    border-radius: 50%;
+    animation: spin 0.8s linear infinite;
+  }
+  @keyframes spin { to { transform: rotate(360deg); } }
+  #loading-msg { font-size: 14px; color: #555; font-weight: 500; }
+
+  .sync-indicator {
+    display: inline-block;
+    width: 8px; height: 8px;
+    border-radius: 50%;
+    background: #4ade80;
+    margin-right: 6px;
+  }
+  .sync-indicator.syncing { background: #f59e0b; animation: pulse 1s infinite; }
+  .sync-indicator.error { background: #ef4444; }
+  @keyframes pulse { 0%,100%{opacity:1} 50%{opacity:0.4} }
+</style>
+</head>
+<body>
+
+<div id="loading-overlay" class="show">
+  <div class="spinner"></div>
+  <div id="loading-msg">Connecting to database...</div>
+</div>
+
+<header>
+  <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2"><rect x="2" y="3" width="20" height="18" rx="2"/><path d="M8 3v18M16 3v18M2 9h20M2 15h20"/></svg>
+  <h1>Cabinet Maker Pricing System</h1>
+  <span><span class="sync-indicator" id="sync-dot"></span><span id="header-company">Custom Wood Creation Limited</span></span>
+</header>
+
+<nav>
+  <button class="active" onclick="showPage('quotes')">Quotes</button>
+  <button onclick="showPage('prices')">Price List</button>
+  <button onclick="showPage('settings')">Settings</button>
+</nav>
+
+<!-- QUOTES PAGE -->
+<div class="page active" id="page-quotes">
+  <div class="stat-grid" id="quote-stats"></div>
+
+  <div class="card no-print">
+    <div class="card-header">
+      <h2>New Quote</h2>
+      <button class="btn btn-outline btn-sm" onclick="clearQuote()">Clear</button>
+    </div>
+    <div class="card-body">
+      <div class="quote-meta" style="margin-bottom:16px;">
+        <div class="form-group">
+          <label>Client Name</label>
+          <input type="text" id="q-client" placeholder="e.g. Smith Kitchen">
+        </div>
+        <div class="form-group">
+          <label>Quote Reference</label>
+          <input type="text" id="q-ref" placeholder="e.g. QT-001">
+        </div>
+        <div class="form-group">
+          <label>Date</label>
+          <input type="date" id="q-date">
+        </div>
+      </div>
+
+      <div id="quote-lines"></div>
+      <button class="btn btn-outline" onclick="addQuoteLine()" style="margin-bottom:16px;">+ Add Item</button>
+
+      <div style="display:flex;gap:16px;flex-wrap:wrap;align-items:flex-end;margin-bottom:16px;">
+        <div class="form-group">
+          <label>Labour Hours</label>
+          <input type="number" id="q-labour-hours" value="0" min="0" step="0.5" oninput="recalc()" style="width:100px;">
+        </div>
+        <div class="form-group">
+          <label>Rate (£/hr)</label>
+          <input type="number" id="q-labour-rate" value="35" min="0" step="1" oninput="recalc()" style="width:100px;">
+        </div>
+        <div class="form-group">
+          <label>Profit Margin (%)</label>
+          <input type="number" id="q-margin" value="30" min="0" max="100" step="1" oninput="recalc()" style="width:100px;">
+        </div>
+        <div class="form-group">
+          <label>VAT (%)</label>
+          <input type="number" id="q-vat" value="20" min="0" max="100" step="1" oninput="recalc()" style="width:90px;">
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="card" id="quote-summary-card" style="display:none;">
+    <div class="card-header no-print">
+      <h2>Quote Summary</h2>
+      <div style="display:flex;gap:8px;">
+        <button class="btn btn-outline btn-sm" onclick="window.print()">Print / PDF</button>
+        <button class="btn btn-success btn-sm" onclick="saveQuote()">Save Quote</button>
+      </div>
+    </div>
+    <div class="card-body">
+      <div id="print-header" style="display:none;margin-bottom:20px;">
+        <h2 id="print-company-name" style="font-size:20px;color:#1a2744;"></h2>
+        <div id="print-meta" style="color:#555;font-size:13px;margin-top:6px;"></div>
+      </div>
+      <table id="summary-table">
+        <thead>
+          <tr>
+            <th>Item</th><th>Category</th>
+            <th style="text-align:right;">Unit Price</th>
+            <th style="text-align:right;">Qty</th>
+            <th style="text-align:right;">Line Total</th>
+          </tr>
+        </thead>
+        <tbody id="summary-tbody"></tbody>
+      </table>
+      <div style="display:flex;justify-content:flex-end;margin-top:20px;">
+        <div class="summary-box" style="min-width:300px;" id="totals-box"></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="card" id="saved-quotes-card">
+    <div class="card-header"><h2>Saved Quotes</h2></div>
+    <div class="card-body" id="saved-quotes-body">
+      <div class="empty-state"><p>No saved quotes yet.</p></div>
+    </div>
+  </div>
+</div>
+
+<!-- PRICE LIST PAGE -->
+<div class="page" id="page-prices">
+  <div class="card">
+    <div class="card-header"><h2>Add Material</h2></div>
+    <div class="card-body">
+      <div class="form-row">
+        <div class="form-group flex-1">
+          <label>Material Name</label>
+          <input type="text" id="p-name" placeholder="e.g. 18mm MDF Sheet 2440x1220">
+        </div>
+        <div class="form-group">
+          <label>Category</label>
+          <select id="p-cat">
+            <option value="sheet">Sheet Materials</option>
+            <option value="timber">Timber / Mouldings</option>
+            <option value="hardware">Hardware & Fittings</option>
+            <option value="finish">Finishes & Consumables</option>
+            <option value="door">Supplier Doors</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label>Supplier</label>
+          <input type="text" id="p-supplier" placeholder="e.g. HPP" style="width:130px;">
+        </div>
+        <div class="form-group">
+          <label>Unit</label>
+          <select id="p-unit">
+            <option value="sheet">per sheet</option>
+            <option value="m">per metre</option>
+            <option value="each">each</option>
+            <option value="pair">per pair</option>
+            <option value="litre">per litre</option>
+            <option value="pack">per pack</option>
+            <option value="roll">per roll</option>
+            <option value="kg">per kg</option>
+            <option value="box">per box</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label>Cost Price (£)</label>
+          <input type="number" id="p-cost" placeholder="0.00" min="0" step="0.01" style="width:110px;">
+        </div>
+        <div class="form-group" style="justify-content:flex-end;">
+          <button class="btn btn-primary" onclick="saveItem()">Add Item</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-header">
+      <h2>Materials Database</h2>
+      <div style="display:flex;gap:8px;align-items:center;">
+        <input type="text" class="search-bar" placeholder="Search materials..." oninput="renderPriceList()" id="price-search">
+        <button class="btn btn-outline btn-sm" onclick="exportCSV()">Export CSV</button>
+      </div>
+    </div>
+    <div class="card-body">
+      <div class="filter-tabs">
+        <button class="filter-tab active" onclick="setFilter('all',this)">All</button>
+        <button class="filter-tab" onclick="setFilter('sheet',this)">Sheet Materials</button>
+        <button class="filter-tab" onclick="setFilter('timber',this)">Timber</button>
+        <button class="filter-tab" onclick="setFilter('hardware',this)">Hardware</button>
+        <button class="filter-tab" onclick="setFilter('finish',this)">Finishes</button>
+        <button class="filter-tab" onclick="setFilter('door',this)">Doors</button>
+      </div>
+      <div id="price-list-container">
+        <div class="empty-state"><p>Loading...</p></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- SETTINGS PAGE -->
+<div class="page" id="page-settings">
+  <div class="card">
+    <div class="card-header"><h2>Company Settings</h2></div>
+    <div class="card-body">
+      <div class="form-row" style="flex-direction:column;gap:12px;max-width:400px;">
+        <div class="form-group">
+          <label>Company Name</label>
+          <input type="text" id="s-company" placeholder="Your Cabinet Company Ltd">
+        </div>
+        <div class="form-group">
+          <label>Default Labour Rate (£/hr)</label>
+          <input type="number" id="s-labour" value="35" min="0">
+        </div>
+        <div class="form-group">
+          <label>Default Profit Margin (%)</label>
+          <input type="number" id="s-margin" value="30" min="0" max="100">
+        </div>
+        <div class="form-group">
+          <label>Default VAT (%)</label>
+          <input type="number" id="s-vat" value="20" min="0" max="100">
+        </div>
+        <button class="btn btn-primary" style="width:fit-content;" onclick="saveSettings()">Save Settings</button>
+        <div id="settings-msg"></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Edit Modal -->
+<div class="modal-overlay" id="edit-modal">
+  <div class="modal">
+    <h3>Edit Material</h3>
+    <div class="form-row">
+      <div class="form-group">
+        <label>Name</label>
+        <input type="text" id="edit-name">
+      </div>
+      <div class="form-group">
+        <label>Category</label>
+        <select id="edit-cat">
+          <option value="sheet">Sheet Materials</option>
+          <option value="timber">Timber / Mouldings</option>
+          <option value="hardware">Hardware & Fittings</option>
+          <option value="finish">Finishes & Consumables</option>
+          <option value="door">Supplier Doors</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label>Supplier</label>
+        <input type="text" id="edit-supplier">
+      </div>
+      <div class="form-group">
+        <label>Unit</label>
+        <select id="edit-unit">
+          <option value="sheet">per sheet</option>
+          <option value="m">per metre</option>
+          <option value="each">each</option>
+          <option value="pair">per pair</option>
+          <option value="litre">per litre</option>
+          <option value="pack">per pack</option>
+          <option value="roll">per roll</option>
+          <option value="kg">per kg</option>
+          <option value="box">per box</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label>Cost Price (£)</label>
+        <input type="number" id="edit-cost" step="0.01" min="0">
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-outline" onclick="closeModal()">Cancel</button>
+      <button class="btn btn-primary" onclick="saveEdit()">Save Changes</button>
+    </div>
+  </div>
+</div>
+
+<script>
+// ── Supabase Config ────────────────────────────────────────────────────────
+const SUPABASE_URL = 'https://zswjhqifewaipazvexjc.supabase.co';
+const SUPABASE_KEY = 'sb_publishable_ciK4MjB-c6CeUa_2oJEvdw__vqMBei6';
+
+async function db(method, table, body, query = '') {
+  setSyncing(true);
+  try {
+    const headers = {
+      'apikey': SUPABASE_KEY,
+      'Authorization': `Bearer ${SUPABASE_KEY}`,
+      'Content-Type': 'application/json',
+    };
+    if (method === 'POST') headers['Prefer'] = 'return=representation';
+    if (method === 'PATCH') headers['Prefer'] = 'return=representation';
+
+    const res = await fetch(`${SUPABASE_URL}/rest/v1/${table}${query}`, {
+      method,
+      headers,
+      body: body ? JSON.stringify(body) : undefined
+    });
+    if (!res.ok) {
+      const err = await res.text();
+      throw new Error(err);
+    }
+    if (res.status === 204) { setSyncing(false); return null; }
+    const data = await res.json();
+    setSyncing(false);
+    return data;
+  } catch(e) {
+    setSyncing(false, true);
+    console.error('DB error:', e);
+    throw e;
+  }
+}
+
+// ── State ──────────────────────────────────────────────────────────────────
+let materials = [];
+let quoteLines = [];
+let savedQuotes = [];
+let settings = { company: 'Custom Wood Creation Limited', labour_rate: 35, margin: 30, vat: 20 };
+let priceFilter = 'all';
+let editingId = null;
+
+const CAT_LABELS = {
+  sheet: 'Sheet Materials', timber: 'Timber / Mouldings',
+  hardware: 'Hardware & Fittings', finish: 'Finishes & Consumables', door: 'Supplier Doors'
+};
+const CAT_CLASS = {
+  sheet:'cat-sheet', timber:'cat-timber', hardware:'cat-hardware', finish:'cat-finish', door:'cat-door'
+};
+
+// ── UI Helpers ─────────────────────────────────────────────────────────────
+function setLoading(show, msg = 'Loading...') {
+  document.getElementById('loading-overlay').classList.toggle('show', show);
+  document.getElementById('loading-msg').textContent = msg;
+}
+function setSyncing(on, error = false) {
+  const dot = document.getElementById('sync-dot');
+  dot.className = 'sync-indicator' + (on ? ' syncing' : error ? ' error' : '');
+}
+function esc(str) {
+  return String(str||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+}
+function uid() { return Date.now().toString(36) + Math.random().toString(36).slice(2); }
+
+// ── Navigation ─────────────────────────────────────────────────────────────
+function showPage(name) {
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('nav button').forEach(b => b.classList.remove('active'));
+  document.getElementById('page-' + name).classList.add('active');
+  const idx = { quotes: 0, prices: 1, settings: 2 };
+  document.querySelectorAll('nav button')[idx[name]].classList.add('active');
+  if (name === 'quotes') { renderQuoteStats(); renderSavedQuotes(); }
+  if (name === 'prices') renderPriceList();
+  if (name === 'settings') loadSettingsForm();
+}
+
+// ── Load All Data ──────────────────────────────────────────────────────────
+async function loadAll() {
+  setLoading(true, 'Loading your data...');
+  try {
+    const [mats, quotes, sArr] = await Promise.all([
+      db('GET', 'materials', null, '?order=name'),
+      db('GET', 'saved_quotes', null, '?order=saved_at.desc'),
+      db('GET', 'app_settings', null, '?id=eq.1')
+    ]);
+    materials = mats || [];
+    savedQuotes = quotes || [];
+    if (sArr && sArr.length) {
+      settings = sArr[0];
+    }
+
+    // Seed HPP data if empty
+    if (materials.length === 0) {
+      setLoading(true, 'Loading HPP price list...');
+      await seedHPPData();
+      materials = await db('GET', 'materials', null, '?order=name') || [];
+    }
+
+    applySettings();
+    renderQuoteStats();
+    renderSavedQuotes();
+    setLoading(false);
+  } catch(e) {
+    setLoading(false);
+    document.getElementById('price-list-container').innerHTML =
+      '<div class="alert alert-error">Could not connect to database. Check your internet connection and refresh.</div>';
+  }
+}
+
+function applySettings() {
+  document.getElementById('header-company').textContent = settings.company || 'Custom Wood Creation Limited';
+  document.getElementById('q-labour-rate').value = settings.labour_rate || 35;
+  document.getElementById('q-margin').value = settings.margin || 30;
+  document.getElementById('q-vat').value = settings.vat || 20;
+}
+
+// ── Price List ─────────────────────────────────────────────────────────────
+async function saveItem() {
+  const name = document.getElementById('p-name').value.trim();
+  const cost = parseFloat(document.getElementById('p-cost').value);
+  if (!name || isNaN(cost) || cost < 0) { alert('Please enter a name and valid cost price.'); return; }
+  const item = {
+    id: uid(),
+    name,
+    category: document.getElementById('p-cat').value,
+    supplier: document.getElementById('p-supplier').value.trim(),
+    unit: document.getElementById('p-unit').value,
+    cost
+  };
+  try {
+    await db('POST', 'materials', item);
+    materials.push(item);
+    document.getElementById('p-name').value = '';
+    document.getElementById('p-cost').value = '';
+    document.getElementById('p-supplier').value = '';
+    renderPriceList();
+  } catch(e) { alert('Failed to save item. Please try again.'); }
+}
+
+function setFilter(cat, el) {
+  priceFilter = cat;
+  document.querySelectorAll('.filter-tab').forEach(t => t.classList.remove('active'));
+  el.classList.add('active');
+  renderPriceList();
+}
+
+function renderPriceList() {
+  const search = (document.getElementById('price-search')?.value || '').toLowerCase();
+  let items = materials.filter(m => {
+    const matchCat = priceFilter === 'all' || m.category === priceFilter;
+    const matchSearch = !search || m.name.toLowerCase().includes(search) || (m.supplier||'').toLowerCase().includes(search);
+    return matchCat && matchSearch;
+  });
+
+  const container = document.getElementById('price-list-container');
+  if (!items.length) {
+    container.innerHTML = '<div class="empty-state"><p>No items found.</p></div>';
+    return;
+  }
+
+  let html = `<table><thead><tr>
+    <th>Name</th><th>Category</th><th>Supplier</th><th>Unit</th>
+    <th style="text-align:right;">Cost Price</th><th style="text-align:right;">Actions</th>
+  </tr></thead><tbody>`;
+  items.forEach(m => {
+    html += `<tr>
+      <td><strong>${esc(m.name)}</strong></td>
+      <td><span class="category-badge ${CAT_CLASS[m.category]}">${CAT_LABELS[m.category]}</span></td>
+      <td>${esc(m.supplier||'—')}</td>
+      <td>${esc(m.unit)}</td>
+      <td style="text-align:right;font-weight:600;">£${parseFloat(m.cost).toFixed(2)}</td>
+      <td style="text-align:right;">
+        <button class="btn btn-warning" onclick="openEdit('${m.id}')">Edit</button>
+        <button class="btn btn-danger" onclick="deleteItem('${m.id}')">Delete</button>
+      </td>
+    </tr>`;
+  });
+  html += '</tbody></table>';
+  container.innerHTML = html;
+}
+
+async function deleteItem(id) {
+  if (!confirm('Delete this material?')) return;
+  try {
+    await db('DELETE', 'materials', null, `?id=eq.${id}`);
+    materials = materials.filter(m => m.id !== id);
+    renderPriceList();
+  } catch(e) { alert('Failed to delete. Please try again.'); }
+}
+
+function openEdit(id) {
+  const m = materials.find(x => x.id === id);
+  if (!m) return;
+  editingId = id;
+  document.getElementById('edit-name').value = m.name;
+  document.getElementById('edit-cat').value = m.category;
+  document.getElementById('edit-supplier').value = m.supplier || '';
+  document.getElementById('edit-unit').value = m.unit;
+  document.getElementById('edit-cost').value = m.cost;
+  document.getElementById('edit-modal').classList.add('open');
+}
+
+async function saveEdit() {
+  const m = materials.find(x => x.id === editingId);
+  if (!m) return;
+  const updates = {
+    name: document.getElementById('edit-name').value.trim(),
+    category: document.getElementById('edit-cat').value,
+    supplier: document.getElementById('edit-supplier').value.trim(),
+    unit: document.getElementById('edit-unit').value,
+    cost: parseFloat(document.getElementById('edit-cost').value) || 0
+  };
+  try {
+    await db('PATCH', 'materials', updates, `?id=eq.${editingId}`);
+    Object.assign(m, updates);
+    closeModal();
+    renderPriceList();
+  } catch(e) { alert('Failed to save changes. Please try again.'); }
+}
+
+function closeModal() {
+  document.getElementById('edit-modal').classList.remove('open');
+  editingId = null;
+}
+
+// ── Quotes ─────────────────────────────────────────────────────────────────
+function addQuoteLine() {
+  quoteLines.push({ id: uid(), materialId: '', qty: 1 });
+  renderQuoteLines();
+}
+
+function renderQuoteLines() {
+  const container = document.getElementById('quote-lines');
+  if (!quoteLines.length) { container.innerHTML = ''; recalc(); return; }
+
+  const optionsHtml = '<option value="">-- Select material --</option>' +
+    ['sheet','timber','hardware','finish','door'].map(cat =>
+      `<optgroup label="${CAT_LABELS[cat]}">` +
+      materials.filter(m => m.category === cat)
+        .map(m => `<option value="${m.id}" ${m.id === '' ? '' : ''}>£${parseFloat(m.cost).toFixed(2)} | ${esc(m.name)} (${esc(m.unit)})</option>`)
+        .join('') + '</optgroup>'
+    ).join('');
+
+  container.innerHTML = quoteLines.map(line => {
+    const mat = materials.find(m => m.id === line.materialId);
+    const lineTotal = mat ? (parseFloat(mat.cost) * line.qty) : 0;
+    const opts = optionsHtml.replace(`value="${line.materialId}"`, `value="${line.materialId}" selected`);
+    return `<div class="quote-line" id="line-${line.id}">
+      <select onchange="updateLine('${line.id}','mat',this.value)">${opts}</select>
+      <input type="number" value="${line.qty}" min="0.01" step="0.01" style="width:80px;"
+        oninput="updateLine('${line.id}','qty',this.value)" placeholder="Qty">
+      <div class="line-total">${mat ? '£'+lineTotal.toFixed(2) : '—'}</div>
+      <button class="btn btn-danger" onclick="removeLine('${line.id}')">✕</button>
+    </div>`;
+  }).join('');
+
+  recalc();
+}
+
+function updateLine(id, field, val) {
+  const line = quoteLines.find(l => l.id === id);
+  if (!line) return;
+  if (field === 'mat') line.materialId = val;
+  if (field === 'qty') line.qty = parseFloat(val) || 0;
+  renderQuoteLines();
+}
+
+function removeLine(id) {
+  quoteLines = quoteLines.filter(l => l.id !== id);
+  renderQuoteLines();
+}
+
+function clearQuote() {
+  quoteLines = [];
+  document.getElementById('q-client').value = '';
+  document.getElementById('q-ref').value = '';
+  document.getElementById('q-date').value = new Date().toISOString().slice(0,10);
+  document.getElementById('q-labour-hours').value = '0';
+  document.getElementById('q-labour-rate').value = settings.labour_rate || 35;
+  document.getElementById('q-margin').value = settings.margin || 30;
+  document.getElementById('q-vat').value = settings.vat || 20;
+  renderQuoteLines();
+  document.getElementById('quote-summary-card').style.display = 'none';
+}
+
+function recalc() {
+  const lines = quoteLines.map(line => {
+    const mat = materials.find(m => m.id === line.materialId);
+    return mat ? { ...mat, qty: line.qty, lineTotal: parseFloat(mat.cost) * line.qty } : null;
+  }).filter(Boolean);
+
+  const materialsCost = lines.reduce((s,l) => s + l.lineTotal, 0);
+  const labourHours = parseFloat(document.getElementById('q-labour-hours')?.value) || 0;
+  const labourRate = parseFloat(document.getElementById('q-labour-rate')?.value) || 0;
+  const labourCost = labourHours * labourRate;
+  const marginPct = parseFloat(document.getElementById('q-margin')?.value) || 0;
+  const vatPct = parseFloat(document.getElementById('q-vat')?.value) || 0;
+  const subtotal = materialsCost + labourCost;
+  const marginAmount = subtotal * (marginPct / 100);
+  const beforeVat = subtotal + marginAmount;
+  const vatAmount = beforeVat * (vatPct / 100);
+  const total = beforeVat + vatAmount;
+
+  const card = document.getElementById('quote-summary-card');
+  if (!lines.length && labourCost === 0) { card.style.display = 'none'; return; }
+  card.style.display = 'block';
+
+  document.getElementById('summary-tbody').innerHTML = lines.map(l => `
+    <tr>
+      <td>${esc(l.name)}</td>
+      <td><span class="category-badge ${CAT_CLASS[l.category]}">${CAT_LABELS[l.category]}</span></td>
+      <td style="text-align:right;">£${parseFloat(l.cost).toFixed(2)} ${esc(l.unit)}</td>
+      <td style="text-align:right;">${l.qty}</td>
+      <td style="text-align:right;font-weight:600;">£${l.lineTotal.toFixed(2)}</td>
+    </tr>
+  `).join('') + (labourCost > 0 ? `
+    <tr style="background:#fafbfc;">
+      <td>Labour (${labourHours} hrs @ £${labourRate}/hr)</td>
+      <td></td><td></td><td></td>
+      <td style="text-align:right;font-weight:600;">£${labourCost.toFixed(2)}</td>
+    </tr>` : '');
+
+  document.getElementById('totals-box').innerHTML = `
+    <div class="summary-row"><span>Materials Cost</span><span>£${materialsCost.toFixed(2)}</span></div>
+    <div class="summary-row"><span>Labour Cost</span><span>£${labourCost.toFixed(2)}</span></div>
+    <div class="summary-row"><span>Subtotal</span><span>£${subtotal.toFixed(2)}</span></div>
+    <div class="summary-row"><span>Profit Margin (${marginPct}%)</span><span>£${marginAmount.toFixed(2)}</span></div>
+    <div class="summary-row"><span>Before VAT</span><span>£${beforeVat.toFixed(2)}</span></div>
+    <div class="summary-row"><span>VAT (${vatPct}%)</span><span>£${vatAmount.toFixed(2)}</span></div>
+    <div class="summary-row total"><span>TOTAL</span><span>£${total.toFixed(2)}</span></div>
+  `;
+
+  const client = document.getElementById('q-client')?.value || '';
+  const ref = document.getElementById('q-ref')?.value || '';
+  const date = document.getElementById('q-date')?.value || '';
+  const ph = document.getElementById('print-header');
+  if (client || ref) {
+    ph.style.display = 'block';
+    document.getElementById('print-company-name').textContent = settings.company || 'Cabinet Maker';
+    document.getElementById('print-meta').innerHTML =
+      `${client ? 'Client: <strong>'+esc(client)+'</strong>' : ''}
+       ${ref ? ' &nbsp;|&nbsp; Ref: <strong>'+esc(ref)+'</strong>' : ''}
+       ${date ? ' &nbsp;|&nbsp; Date: <strong>'+esc(date)+'</strong>' : ''}`;
+  } else { ph.style.display = 'none'; }
+}
+
+async function saveQuote() {
+  const lines = quoteLines.map(line => {
+    const mat = materials.find(m => m.id === line.materialId);
+    return mat ? { ...mat, qty: line.qty, lineTotal: parseFloat(mat.cost) * line.qty } : null;
+  }).filter(Boolean);
+  if (!lines.length) { alert('No items in quote.'); return; }
+
+  const labourHours = parseFloat(document.getElementById('q-labour-hours').value) || 0;
+  const labourRate = parseFloat(document.getElementById('q-labour-rate').value) || 0;
+  const labourCost = labourHours * labourRate;
+  const marginPct = parseFloat(document.getElementById('q-margin').value) || 0;
+  const vatPct = parseFloat(document.getElementById('q-vat').value) || 0;
+  const subtotal = lines.reduce((s,l) => s+l.lineTotal, 0) + labourCost;
+  const marginAmount = subtotal * (marginPct/100);
+  const beforeVat = subtotal + marginAmount;
+  const vatAmount = beforeVat * (vatPct/100);
+  const total = beforeVat + vatAmount;
+
+  const quote = {
+    id: uid(),
+    client: document.getElementById('q-client').value,
+    ref: document.getElementById('q-ref').value,
+    date: document.getElementById('q-date').value || new Date().toISOString().slice(0,10),
+    lines,
+    labour_hours: labourHours, labour_rate: labourRate, labour_cost: labourCost,
+    margin_pct: marginPct, vat_pct: vatPct,
+    subtotal, margin_amount: marginAmount, vat_amount: vatAmount, total,
+    saved_at: new Date().toISOString()
+  };
+
+  try {
+    await db('POST', 'saved_quotes', quote);
+    savedQuotes.unshift(quote);
+    renderSavedQuotes();
+    renderQuoteStats();
+    alert(`Quote saved! Total: £${total.toFixed(2)}`);
+  } catch(e) { alert('Failed to save quote. Please try again.'); }
+}
+
+function renderSavedQuotes() {
+  const container = document.getElementById('saved-quotes-body');
+  if (!savedQuotes.length) {
+    container.innerHTML = '<div class="empty-state"><p>No saved quotes yet.</p></div>';
+    return;
+  }
+  let html = `<table><thead><tr>
+    <th>Ref</th><th>Client</th><th>Date</th>
+    <th style="text-align:right;">Total (inc. VAT)</th><th>Actions</th>
+  </tr></thead><tbody>`;
+  savedQuotes.forEach(q => {
+    html += `<tr>
+      <td><strong>${esc(q.ref||'—')}</strong></td>
+      <td>${esc(q.client||'—')}</td>
+      <td>${esc(q.date||'')}</td>
+      <td style="text-align:right;font-weight:700;color:#1a2744;">£${parseFloat(q.total).toFixed(2)}</td>
+      <td>
+        <button class="btn btn-warning btn-sm" onclick="loadQuote('${q.id}')">Load</button>
+        <button class="btn btn-danger btn-sm" onclick="deleteQuote('${q.id}')">Delete</button>
+      </td>
+    </tr>`;
+  });
+  html += '</tbody></table>';
+  container.innerHTML = html;
+}
+
+async function deleteQuote(id) {
+  if (!confirm('Delete this saved quote?')) return;
+  try {
+    await db('DELETE', 'saved_quotes', null, `?id=eq.${id}`);
+    savedQuotes = savedQuotes.filter(q => q.id !== id);
+    renderSavedQuotes();
+    renderQuoteStats();
+  } catch(e) { alert('Failed to delete quote. Please try again.'); }
+}
+
+function loadQuote(id) {
+  const q = savedQuotes.find(x => x.id === id);
+  if (!q) return;
+  document.getElementById('q-client').value = q.client || '';
+  document.getElementById('q-ref').value = q.ref || '';
+  document.getElementById('q-date').value = q.date || '';
+  document.getElementById('q-labour-hours').value = q.labour_hours || 0;
+  document.getElementById('q-labour-rate').value = q.labour_rate || 35;
+  document.getElementById('q-margin').value = q.margin_pct || 30;
+  document.getElementById('q-vat').value = q.vat_pct || 20;
+  quoteLines = (q.lines || []).map(l => ({ id: uid(), materialId: l.id, qty: l.qty }));
+  renderQuoteLines();
+  showPage('quotes');
+  window.scrollTo(0,0);
+}
+
+function renderQuoteStats() {
+  const stats = document.getElementById('quote-stats');
+  const total = savedQuotes.reduce((s,q) => s + parseFloat(q.total||0), 0);
+  const thisMonth = savedQuotes.filter(q => q.date && q.date.slice(0,7) === new Date().toISOString().slice(0,7));
+  const monthTotal = thisMonth.reduce((s,q) => s + parseFloat(q.total||0), 0);
+  stats.innerHTML = `
+    <div class="stat-card"><div class="label">Total Quotes</div><div class="value">${savedQuotes.length}</div><div class="sub">all time</div></div>
+    <div class="stat-card"><div class="label">This Month</div><div class="value">${thisMonth.length}</div><div class="sub">quotes</div></div>
+    <div class="stat-card"><div class="label">Month Value</div><div class="value">£${monthTotal.toFixed(0)}</div><div class="sub">inc. VAT</div></div>
+    <div class="stat-card"><div class="label">Total Pipeline</div><div class="value">£${total.toFixed(0)}</div><div class="sub">all saved quotes</div></div>
+  `;
+}
+
+// ── Settings ───────────────────────────────────────────────────────────────
+function loadSettingsForm() {
+  document.getElementById('s-company').value = settings.company || '';
+  document.getElementById('s-labour').value = settings.labour_rate || 35;
+  document.getElementById('s-margin').value = settings.margin || 30;
+  document.getElementById('s-vat').value = settings.vat || 20;
+}
+
+async function saveSettings() {
+  const newSettings = {
+    id: 1,
+    company: document.getElementById('s-company').value.trim(),
+    labour_rate: parseFloat(document.getElementById('s-labour').value) || 35,
+    margin: parseFloat(document.getElementById('s-margin').value) || 30,
+    vat: parseFloat(document.getElementById('s-vat').value) || 20
+  };
+  try {
+    await db('POST', 'app_settings', newSettings, '?on_conflict=id');
+    settings = newSettings;
+    applySettings();
+    document.getElementById('settings-msg').innerHTML = '<div class="alert alert-success" style="margin-top:8px;">Settings saved.</div>';
+    setTimeout(() => document.getElementById('settings-msg').innerHTML = '', 2500);
+  } catch(e) {
+    // Try upsert via header
+    try {
+      await fetch(`${SUPABASE_URL}/rest/v1/app_settings?id=eq.1`, {
+        method: 'PATCH',
+        headers: { 'apikey': SUPABASE_KEY, 'Authorization': `Bearer ${SUPABASE_KEY}`, 'Content-Type': 'application/json' },
+        body: JSON.stringify(newSettings)
+      });
+      settings = newSettings;
+      applySettings();
+      document.getElementById('settings-msg').innerHTML = '<div class="alert alert-success" style="margin-top:8px;">Settings saved.</div>';
+      setTimeout(() => document.getElementById('settings-msg').innerHTML = '', 2500);
+    } catch(e2) { alert('Failed to save settings.'); }
+  }
+}
+
+// ── CSV Export ─────────────────────────────────────────────────────────────
+function exportCSV() {
+  const rows = [['Name','Category','Supplier','Unit','Cost Price']];
+  materials.forEach(m => rows.push([m.name, CAT_LABELS[m.category], m.supplier||'', m.unit, parseFloat(m.cost).toFixed(2)]));
+  const csv = rows.map(r => r.map(c => `"${String(c).replace(/"/g,'""')}"`).join(',')).join('\n');
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(new Blob([csv], {type:'text/csv'}));
+  a.download = 'materials.csv'; a.click();
+}
+
+// ── HPP Seed Data ─────────────────────────────────────────────────────────
+async function seedHPPData() {
+  const HPP_SEED = [
+    {name:'Decorative Panel - Acrylic Gloss Cream / Frost White / White (CG01/CG02/CG15)',category:'sheet',supplier:'HPP',unit:'sheet',cost:112.97},
+    {name:'Decorative Panel - Acrylic Gloss Light Grey (CG11/CG89)',category:'sheet',supplier:'HPP',unit:'sheet',cost:122.82},
+    {name:'Decorative Panel - Acrylic Gloss Dark Grey (CG10/CG88)',category:'sheet',supplier:'HPP',unit:'sheet',cost:123.60},
+    {name:'Decorative Panel - Acrylic Gloss Almond/Cashmere/Dakar/Mushroom/Smoke Grey/Stone Grey/White Grey',category:'sheet',supplier:'HPP',unit:'sheet',cost:128.28},
+    {name:'Decorative Panel - Acrylic Gloss Anthracite / Beige Champagne Metallic',category:'sheet',supplier:'HPP',unit:'sheet',cost:135.31},
+    {name:'Decorative Panel - TOP-X Acrylic Gloss Black Metallic (CG32)',category:'sheet',supplier:'HPP',unit:'sheet',cost:155.37},
+    {name:'Decorative Panel - TOP-X Limitless Group 2',category:'sheet',supplier:'HPP',unit:'sheet',cost:194.21},
+    {name:'Decorative Panel - TOP-X Acrylic Matt Grey Metallic (8855)',category:'sheet',supplier:'HPP',unit:'sheet',cost:155.37},
+    {name:'Decorative Panel - TOP-X Acrylic Matt White (CG30)',category:'sheet',supplier:'HPP',unit:'sheet',cost:155.37},
+    {name:'Egger MFC 18mm - Group 1 (SM GFE)',category:'sheet',supplier:'HPP / Egger',unit:'sheet',cost:59.88},
+    {name:'Egger MFC 18mm - Group 2 (ST7/SM W980)',category:'sheet',supplier:'HPP / Egger',unit:'sheet',cost:61.17},
+    {name:'Egger MFC 18mm - Group 3 (ST9)',category:'sheet',supplier:'HPP / Egger',unit:'sheet',cost:61.42},
+    {name:'Egger MFC 18mm - Group 4 (ST7/ST9/ST17 solids & whites)',category:'sheet',supplier:'HPP / Egger',unit:'sheet',cost:66.21},
+    {name:'Egger MFC 18mm - Group 5 (ST7/ST9/ST10/ST15/ST17 woods)',category:'sheet',supplier:'HPP / Egger',unit:'sheet',cost:75.10},
+    {name:'Egger MFC 18mm - Group 5i',category:'sheet',supplier:'HPP / Egger',unit:'sheet',cost:71.93},
+    {name:'Egger MFC 18mm - Group 6 (ST9/ST10/ST12/ST17/ST19/ST20)',category:'sheet',supplier:'HPP / Egger',unit:'sheet',cost:80.48},
+    {name:'Egger MFC 18mm - Group 7 (ST9/ST10/ST12/ST19)',category:'sheet',supplier:'HPP / Egger',unit:'sheet',cost:82.87},
+    {name:'Egger MFC 18mm - Group 8 (ST20/ST30/ST40/ST76)',category:'sheet',supplier:'HPP / Egger',unit:'sheet',cost:85.09},
+    {name:'Egger MFC 18mm - Group 9 (ST36/ST40)',category:'sheet',supplier:'HPP / Egger',unit:'sheet',cost:91.32},
+    {name:'Egger MFC 18mm - Group 10 (ST28/ST37/ST38/ST40)',category:'sheet',supplier:'HPP / Egger',unit:'sheet',cost:97.56},
+    {name:'Egger MFC 18mm - Group PA (STPA F128/F129)',category:'sheet',supplier:'HPP / Egger',unit:'sheet',cost:150.71},
+    {name:'Egger MFC 18mm - Group PG (STPG)',category:'sheet',supplier:'HPP / Egger',unit:'sheet',cost:136.09},
+    {name:'Egger MFC 18mm - Group PM (STPM)',category:'sheet',supplier:'HPP / Egger',unit:'sheet',cost:140.07},
+    {name:'Egger MFC 18mm - Group TM (STTM)',category:'sheet',supplier:'HPP / Egger',unit:'sheet',cost:100.52},
+    {name:'Egger MFC 18mm - Group TM9',category:'sheet',supplier:'HPP / Egger',unit:'sheet',cost:97.59},
+    {name:'Egger MFC 18mm - Group TM12',category:'sheet',supplier:'HPP / Egger',unit:'sheet',cost:115.24},
+    {name:'Egger MFC 18mm - Group TM28',category:'sheet',supplier:'HPP / Egger',unit:'sheet',cost:135.55},
+    {name:'Egger MFC 8mm - Group 2',category:'sheet',supplier:'HPP / Egger',unit:'sheet',cost:50.11},
+    {name:'Egger MFC 8mm - Group 3',category:'sheet',supplier:'HPP / Egger',unit:'sheet',cost:50.37},
+    {name:'Egger MFC 8mm - Group 4',category:'sheet',supplier:'HPP / Egger',unit:'sheet',cost:55.21},
+    {name:'Egger MFC 8mm - Group 5',category:'sheet',supplier:'HPP / Egger',unit:'sheet',cost:63.99},
+    {name:'Egger MFC 8mm - Group 5i',category:'sheet',supplier:'HPP / Egger',unit:'sheet',cost:60.98},
+    {name:'Egger MFC 8mm - Group 6',category:'sheet',supplier:'HPP / Egger',unit:'sheet',cost:69.42},
+    {name:'Egger MFC 8mm - Group 7',category:'sheet',supplier:'HPP / Egger',unit:'sheet',cost:71.80},
+    {name:'Egger MFC 8mm - Group 8',category:'sheet',supplier:'HPP / Egger',unit:'sheet',cost:74.02},
+    {name:'Egger MFC 8mm - Group 9',category:'sheet',supplier:'HPP / Egger',unit:'sheet',cost:80.26},
+    {name:'Egger MFC 8mm - Group 10',category:'sheet',supplier:'HPP / Egger',unit:'sheet',cost:86.50},
+    {name:'Egger MFC 16mm - Graphite ST7 / Light Grey ST7 2800x2070mm',category:'sheet',supplier:'HPP / Egger',unit:'sheet',cost:61.00},
+    {name:'Kronospan MFC 18mm - Group 2',category:'sheet',supplier:'HPP / Kronospan',unit:'sheet',cost:50.11},
+    {name:'Kronospan MFC 18mm - Group 2MP (BS 8685)',category:'sheet',supplier:'HPP / Kronospan',unit:'sheet',cost:35.87},
+    {name:'Kronospan MFC 18mm - Group 3',category:'sheet',supplier:'HPP / Kronospan',unit:'sheet',cost:49.32},
+    {name:'Kronospan MFC 18mm - Group 3MP',category:'sheet',supplier:'HPP / Kronospan',unit:'sheet',cost:35.87},
+    {name:'Kronospan MFC 18mm - Group 6',category:'sheet',supplier:'HPP / Kronospan',unit:'sheet',cost:58.87},
+    {name:'Kronospan MFC 18mm - Group 6MP',category:'sheet',supplier:'HPP / Kronospan',unit:'sheet',cost:35.87},
+    {name:'Kronospan MFC 18mm - Group 7',category:'sheet',supplier:'HPP / Kronospan',unit:'sheet',cost:58.85},
+    {name:'Kronospan MFC 18mm - Group 8',category:'sheet',supplier:'HPP / Kronospan',unit:'sheet',cost:63.47},
+    {name:'Kronospan MFC 18mm - Group 8MP',category:'sheet',supplier:'HPP / Kronospan',unit:'sheet',cost:35.87},
+    {name:'Kronospan MFC 18mm - Group 9',category:'sheet',supplier:'HPP / Kronospan',unit:'sheet',cost:64.08},
+    {name:'Kronospan MFC 18mm - Group 10',category:'sheet',supplier:'HPP / Kronospan',unit:'sheet',cost:64.69},
+    {name:'Kronospan MFC 18mm - Group 12',category:'sheet',supplier:'HPP / Kronospan',unit:'sheet',cost:76.54},
+    {name:'Kronospan MFC 18mm - Group 21',category:'sheet',supplier:'HPP / Kronospan',unit:'sheet',cost:100.58},
+    {name:'Kronospan MFC 18mm - Group 23',category:'sheet',supplier:'HPP / Kronospan',unit:'sheet',cost:111.22},
+    {name:'Kronospan MFC 8mm - Group 2',category:'sheet',supplier:'HPP / Kronospan',unit:'sheet',cost:44.19},
+    {name:'Kronospan MFC 8mm - Group 3',category:'sheet',supplier:'HPP / Kronospan',unit:'sheet',cost:51.14},
+    {name:'Kronospan MFC 8mm - Group 6',category:'sheet',supplier:'HPP / Kronospan',unit:'sheet',cost:53.16},
+    {name:'Kronospan MFC 8mm - Group 7',category:'sheet',supplier:'HPP / Kronospan',unit:'sheet',cost:57.27},
+    {name:'Kronospan MFC 8mm - Group 8',category:'sheet',supplier:'HPP / Kronospan',unit:'sheet',cost:51.82},
+    {name:'Kronospan MFC 16mm - Light Grey / Graphite Grey 2800x2070mm',category:'sheet',supplier:'HPP / Kronospan',unit:'sheet',cost:51.34},
+    {name:'[56141] Ameisenbar Shaped D Handle, Matt Nickel, 96mm',category:'hardware',supplier:'HPP',unit:'each',cost:2.09},
+    {name:'[82954] Balestra Handle, Brushed Nickel, 128mm',category:'hardware',supplier:'HPP',unit:'each',cost:1.85},
+    {name:'[64038] Bar Handle, Brushed Nickel, 160mm',category:'hardware',supplier:'HPP',unit:'each',cost:1.35},
+    {name:'[04706] Barcelona Handle, Inox, 297mm',category:'hardware',supplier:'HPP',unit:'each',cost:4.98},
+    {name:'[89987] Boss Bar Handle, Brushed Nickel, 160mm',category:'hardware',supplier:'HPP',unit:'each',cost:4.45},
+    {name:'[39138] Bow Handle, Brushed Nickel, 160mm',category:'hardware',supplier:'HPP',unit:'each',cost:1.15},
+    {name:'[21897] Integral Handle, Brushed Nickel, 160mm (Scoop Door)',category:'hardware',supplier:'HPP',unit:'each',cost:2.79},
+    {name:'[39167] Integral Handle, Matt Chrome, 160mm (Scoop Door)',category:'hardware',supplier:'HPP',unit:'each',cost:3.38},
+    {name:'[77120] Keyhole Bar Handle, Brushed Nickel, 156mm',category:'hardware',supplier:'HPP',unit:'each',cost:2.65},
+    {name:'[97331] Slim D Handle, Brushed Nickel, 160mm',category:'hardware',supplier:'HPP',unit:'each',cost:2.65},
+    {name:'[18894] Stretto Handle, Brushed Nickel, 160/192mm',category:'hardware',supplier:'HPP',unit:'each',cost:8.03},
+    {name:'[43292] Stretto Handle, Brushed Nickel, 320mm',category:'hardware',supplier:'HPP',unit:'each',cost:12.30},
+    {name:'[87299] Tavoletta Handle, Brushed Nickel, 160/192mm',category:'hardware',supplier:'HPP',unit:'each',cost:4.11},
+    {name:'[09707] Ashford Handle, Chrome, 160mm',category:'hardware',supplier:'HPP',unit:'each',cost:4.69},
+    {name:'[67917] Ellittico Handle, Chrome, 224mm',category:'hardware',supplier:'HPP',unit:'each',cost:6.61},
+    {name:'[62601] Inward Taper Handle, Brushed Nickel, 160mm',category:'hardware',supplier:'HPP',unit:'each',cost:3.96},
+    {name:'[08015] Jackson Bow Handle, Chrome, 128mm',category:'hardware',supplier:'HPP',unit:'each',cost:2.05},
+    {name:'[79080] Serene Handle, Chrome, 128mm',category:'hardware',supplier:'HPP',unit:'each',cost:4.24},
+    {name:'[68993] Serene Handle, Chrome, 320mm',category:'hardware',supplier:'HPP',unit:'each',cost:7.33},
+    {name:'[24850] Square D Handle, Brushed Nickel, 160mm',category:'hardware',supplier:'HPP',unit:'each',cost:3.20},
+    {name:'[79727] Strap Handle, Brushed Nickel, 160mm',category:'hardware',supplier:'HPP',unit:'each',cost:4.45},
+    {name:'[00860] Strap Handle, Titanium, 160mm',category:'hardware',supplier:'HPP',unit:'each',cost:4.05},
+    {name:'[09047] Strapped Bar Handle, Brushed Nickel, 128mm',category:'hardware',supplier:'HPP',unit:'each',cost:2.27},
+    {name:'[84831] Strapped Bar Handle, Brushed Nickel, 224mm',category:'hardware',supplier:'HPP',unit:'each',cost:2.91},
+    {name:'[24949] Swayed Pull Handle, Brushed Nickel, 128mm',category:'hardware',supplier:'HPP',unit:'each',cost:1.79},
+    {name:'[25608] Taper Handle, Brushed Nickel, 160mm',category:'hardware',supplier:'HPP',unit:'each',cost:3.24},
+    {name:'[71008] Tranca Handle, Chrome, 160/192mm',category:'hardware',supplier:'HPP',unit:'each',cost:4.62},
+    {name:'[80401] Wide Strap Handle, Brushed Nickel, 192mm',category:'hardware',supplier:'HPP',unit:'each',cost:4.30},
+    {name:'[15512] Beehive Knob, Brushed Nickel, 35mm',category:'hardware',supplier:'HPP',unit:'each',cost:3.95},
+    {name:'[63514] Beehive Knob, Chrome, 35mm',category:'hardware',supplier:'HPP',unit:'each',cost:3.95},
+    {name:'[61771] Camden Handle, Brushed Nickel, 160mm',category:'hardware',supplier:'HPP',unit:'each',cost:3.85},
+    {name:'[07301] Camden Handle, Brushed Nickel, 320mm',category:'hardware',supplier:'HPP',unit:'each',cost:5.84},
+    {name:'[54484] Camden Handle, Chrome, 160mm',category:'hardware',supplier:'HPP',unit:'each',cost:3.85},
+    {name:'[67264] Camden Handle, Chrome, 320mm',category:'hardware',supplier:'HPP',unit:'each',cost:5.84},
+    {name:'[35557] Camden Handle, Pewter, 160mm',category:'hardware',supplier:'HPP',unit:'each',cost:3.85},
+    {name:'[48539] Camden Handle, Pewter, 320mm',category:'hardware',supplier:'HPP',unit:'each',cost:5.84},
+    {name:'[79639] Camden Handle, Satin Brass, 160mm',category:'hardware',supplier:'HPP',unit:'each',cost:4.31},
+    {name:'[12888] Camden Handle, Satin Brass, 320mm',category:'hardware',supplier:'HPP',unit:'each',cost:6.70},
+    {name:'[70993] Camden Rectangular Knob, Brushed Nickel, 59mm',category:'hardware',supplier:'HPP',unit:'each',cost:3.17},
+    {name:'[26637] Camden Rectangular Knob, Chrome, 59mm',category:'hardware',supplier:'HPP',unit:'each',cost:3.17},
+    {name:'[36978] Camden Rectangular Knob, Pewter, 59mm',category:'hardware',supplier:'HPP',unit:'each',cost:3.17},
+    {name:'[40010] Camden Rectangular Knob, Satin Brass, 59mm',category:'hardware',supplier:'HPP',unit:'each',cost:3.56},
+    {name:'[78154] Lany Knurled Handle, Antique Copper/Chrome, 160mm',category:'hardware',supplier:'HPP',unit:'each',cost:5.54},
+    {name:'[26353] Lany Knurled Handle, Black/Chrome, 160mm',category:'hardware',supplier:'HPP',unit:'each',cost:5.54},
+    {name:'[46297] Lany Knurled Handle, Pewter/Chrome, 160mm',category:'hardware',supplier:'HPP',unit:'each',cost:5.54},
+    {name:'[89451] Windsor Knob, Brushed Nickel, 38mm',category:'hardware',supplier:'HPP',unit:'each',cost:3.12},
+    {name:'[11213] Windsor Knob, Chrome, 38mm',category:'hardware',supplier:'HPP',unit:'each',cost:3.12},
+    {name:'[97936] Windsor Shell Handle, Brushed Nickel, 96mm',category:'hardware',supplier:'HPP',unit:'each',cost:4.31},
+    {name:'[36880] Windsor Shell Handle, Chrome, 96mm',category:'hardware',supplier:'HPP',unit:'each',cost:4.31},
+    {name:'[24349] Lambeth Handle, Pewter, 160mm',category:'hardware',supplier:'HPP',unit:'each',cost:4.65},
+    {name:'[53210] Lambeth Handle, Pewter, 320mm',category:'hardware',supplier:'HPP',unit:'each',cost:6.47},
+    {name:'[71720] Malvern Handle, American Bronze, 128mm',category:'hardware',supplier:'HPP',unit:'each',cost:6.73},
+    {name:'[44335] Malvern Handle, American Copper, 128mm',category:'hardware',supplier:'HPP',unit:'each',cost:5.93},
+    {name:'[22810] Malvern Handle, Brushed Copper, 128mm',category:'hardware',supplier:'HPP',unit:'each',cost:5.42},
+    {name:'[72062] Malvern Handle, Brushed Nickel, 128mm',category:'hardware',supplier:'HPP',unit:'each',cost:5.80},
+    {name:'[05292] Malvern Handle, Chrome, 128mm',category:'hardware',supplier:'HPP',unit:'each',cost:5.22},
+    {name:'[40693] Malvern Handle, Matt Black, 128mm',category:'hardware',supplier:'HPP',unit:'each',cost:5.98},
+    {name:'[55730] Malvern Knob, American Bronze, 35mm',category:'hardware',supplier:'HPP',unit:'each',cost:4.04},
+    {name:'[39552] Malvern Knob, American Copper, 35mm',category:'hardware',supplier:'HPP',unit:'each',cost:3.61},
+    {name:'[28844] Malvern Knob, Brushed Copper, 35mm',category:'hardware',supplier:'HPP',unit:'each',cost:3.89},
+    {name:'[13357] Malvern Knob, Brushed Nickel, 35mm',category:'hardware',supplier:'HPP',unit:'each',cost:3.64},
+    {name:'[28699] Malvern Knob, Chrome, 35mm',category:'hardware',supplier:'HPP',unit:'each',cost:3.34},
+    {name:'[77095] Malvern Knob, Matt Black, 35mm',category:'hardware',supplier:'HPP',unit:'each',cost:3.82},
+    {name:'[99379] Slim D Handle, Brushed Nickel, 160mm (HB04)',category:'hardware',supplier:'HPP',unit:'each',cost:2.69},
+    {name:'[53154] Slim D Handle, Brushed Nickel, 320mm',category:'hardware',supplier:'HPP',unit:'each',cost:5.84},
+    {name:'[67776] Slim D Handle, Chrome, 160mm',category:'hardware',supplier:'HPP',unit:'each',cost:2.69},
+    {name:'[02768] Slim D Handle, Chrome, 320mm',category:'hardware',supplier:'HPP',unit:'each',cost:6.21},
+    {name:'[86094] Slim D Handle, Pewter, 160mm',category:'hardware',supplier:'HPP',unit:'each',cost:2.69},
+    {name:'[44261] Slim D Handle, Pewter, 320mm',category:'hardware',supplier:'HPP',unit:'each',cost:5.84},
+    {name:'[16693] Giro Handle, Brushed Nickel, 128mm',category:'hardware',supplier:'HPP',unit:'each',cost:5.84},
+    {name:'[57590] Giro Handle, Brushed Nickel, 192mm',category:'hardware',supplier:'HPP',unit:'each',cost:8.74},
+    {name:'[19218] Giro Handle, Brushed Nickel, 256mm',category:'hardware',supplier:'HPP',unit:'each',cost:11.39},
+    {name:'[46309] Giro Handle, Chrome, 128mm',category:'hardware',supplier:'HPP',unit:'each',cost:5.25},
+    {name:'[58585] Giro Handle, Chrome, 192mm',category:'hardware',supplier:'HPP',unit:'each',cost:7.88},
+    {name:'[87612] Giro Handle, Chrome, 256mm',category:'hardware',supplier:'HPP',unit:'each',cost:9.93},
+    {name:'[51297] Madrid Handle, Brushed Nickel, 192mm',category:'hardware',supplier:'HPP',unit:'each',cost:6.67},
+    {name:'[21463] Madrid Handle, Chrome, 192mm',category:'hardware',supplier:'HPP',unit:'each',cost:6.05},
+    {name:'[99958] Madrid Handle, Titanium, 192mm',category:'hardware',supplier:'HPP',unit:'each',cost:7.31},
+    {name:'[76196] Madrid Handle, White, 192mm',category:'hardware',supplier:'HPP',unit:'each',cost:6.05},
+    {name:'[52432] Puente Handle, Black, 128mm',category:'hardware',supplier:'HPP',unit:'each',cost:3.54},
+    {name:'[92977] Puente Handle, Black, 192mm',category:'hardware',supplier:'HPP',unit:'each',cost:5.83},
+    {name:'[46740] Puente Handle, Black, 256mm',category:'hardware',supplier:'HPP',unit:'each',cost:6.67},
+    {name:'[73201] Puente Handle, Brushed Nickel, 128mm',category:'hardware',supplier:'HPP',unit:'each',cost:4.68},
+    {name:'[66005] Puente Handle, Brushed Nickel, 192mm',category:'hardware',supplier:'HPP',unit:'each',cost:6.71},
+    {name:'[48514] Puente Handle, Brushed Nickel, 256mm',category:'hardware',supplier:'HPP',unit:'each',cost:8.17},
+    {name:'[36428] Puente Handle, Chrome, 128mm',category:'hardware',supplier:'HPP',unit:'each',cost:4.39},
+    {name:'[35985] Puente Handle, Chrome, 192mm',category:'hardware',supplier:'HPP',unit:'each',cost:5.77},
+    {name:'[25138] Puente Handle, Chrome, 256mm',category:'hardware',supplier:'HPP',unit:'each',cost:7.88},
+    {name:'[42590] Alnwick Handle, Black Nickel, 160mm',category:'hardware',supplier:'HPP',unit:'each',cost:6.50},
+    {name:'[10485] Alnwick Handle, Chrome, 160mm',category:'hardware',supplier:'HPP',unit:'each',cost:6.50},
+    {name:'[98862] Brecon Cup Handle, Iron, 64mm',category:'hardware',supplier:'HPP',unit:'each',cost:3.86},
+    {name:'[25517] Brecon Handle, Iron, 128mm',category:'hardware',supplier:'HPP',unit:'each',cost:3.76},
+    {name:'[40390] Brecon Knob, Iron, 35mm',category:'hardware',supplier:'HPP',unit:'each',cost:3.09},
+    {name:'[79165] Canterbury Cup Handle, Black, 76mm',category:'hardware',supplier:'HPP',unit:'each',cost:2.89},
+    {name:'[75229] Canterbury Knob, Black, 32mm',category:'hardware',supplier:'HPP',unit:'each',cost:2.57},
+    {name:'[86036] Marlborough Handle, American Bronze, 160mm',category:'hardware',supplier:'HPP',unit:'each',cost:6.10},
+    {name:'[04856] Marlborough Handle, American Copper, 160mm',category:'hardware',supplier:'HPP',unit:'each',cost:6.13},
+    {name:'[71031] Marlborough Handle, Brushed Nickel, 160mm',category:'hardware',supplier:'HPP',unit:'each',cost:6.42},
+    {name:'[91895] Marlborough Handle, Chrome, 160mm',category:'hardware',supplier:'HPP',unit:'each',cost:6.13},
+    {name:'[32065] Monmouth Cup Handle, American Copper, 64mm',category:'hardware',supplier:'HPP',unit:'each',cost:4.68},
+    {name:'[44185] Monmouth Cup Handle, Black Nickel, 64mm',category:'hardware',supplier:'HPP',unit:'each',cost:5.67},
+    {name:'[01294] Monmouth Cup Handle, Brushed Brass, 64mm',category:'hardware',supplier:'HPP',unit:'each',cost:6.15},
+    {name:'[76971] Monmouth Cup Handle, Brushed Copper, 64mm',category:'hardware',supplier:'HPP',unit:'each',cost:4.45},
+    {name:'[15993] Monmouth Cup Handle, Brushed Nickel, 64mm',category:'hardware',supplier:'HPP',unit:'each',cost:4.75},
+    {name:'[80914] Monmouth Cup Handle, Chrome, 64mm',category:'hardware',supplier:'HPP',unit:'each',cost:4.30},
+    {name:'[21454] Monmouth Knob, American Copper, 38mm',category:'hardware',supplier:'HPP',unit:'each',cost:3.93},
+    {name:'[31692] Monmouth Knob, Black Nickel, 38mm',category:'hardware',supplier:'HPP',unit:'each',cost:4.63},
+    {name:'[54063] Monmouth Knob, Brushed Brass, 38mm',category:'hardware',supplier:'HPP',unit:'each',cost:4.68},
+    {name:'[69108] Monmouth Knob, Brushed Copper, 38mm',category:'hardware',supplier:'HPP',unit:'each',cost:4.00},
+    {name:'[71674] Monmouth Knob, Brushed Nickel, 38mm',category:'hardware',supplier:'HPP',unit:'each',cost:3.94},
+    {name:'[33631] Monmouth Knob, Chrome, 38mm',category:'hardware',supplier:'HPP',unit:'each',cost:3.61},
+    {name:'[01944] Acer Handle, Black, 128mm',category:'hardware',supplier:'HPP',unit:'each',cost:4.38},
+    {name:'[60358] Acer Handle, Black, 320mm',category:'hardware',supplier:'HPP',unit:'each',cost:8.12},
+    {name:'[56680] Acer Handle, Brushed Nickel, 128mm',category:'hardware',supplier:'HPP',unit:'each',cost:4.45},
+    {name:'[81842] Acer Handle, Brushed Nickel, 256mm',category:'hardware',supplier:'HPP',unit:'each',cost:8.74},
+    {name:'[68148] Cassius Knob, Brushed Nickel, 30mm',category:'hardware',supplier:'HPP',unit:'each',cost:1.64},
+    {name:'[93789] Crystal Knob, Clear, 35mm',category:'hardware',supplier:'HPP',unit:'each',cost:1.60},
+    {name:'[88057] Durohorn Handle, Black Chrome, 160/192mm',category:'hardware',supplier:'HPP',unit:'each',cost:7.15},
+    {name:'[87868] Durohorn Handle, Chrome, 160/192mm',category:'hardware',supplier:'HPP',unit:'each',cost:6.86},
+    {name:'[99089] Finger Pull Handle, Brushed Nickel, 64mm',category:'hardware',supplier:'HPP',unit:'each',cost:1.09},
+    {name:'[22833] Henrietta Cup Handle, Brushed Nickel, 76mm',category:'hardware',supplier:'HPP',unit:'each',cost:2.40},
+    {name:'[58587] Henrietta Cup Handle, Chrome, 76mm',category:'hardware',supplier:'HPP',unit:'each',cost:2.16},
+    {name:'[64170] Henrietta Knob, Brushed Nickel, 38mm',category:'hardware',supplier:'HPP',unit:'each',cost:2.29},
+    {name:'[33882] Henrietta Knob, Chrome, 38mm',category:'hardware',supplier:'HPP',unit:'each',cost:1.86},
+    {name:'[90798] Imperial Handle, Antique Silver, 128-160mm',category:'hardware',supplier:'HPP',unit:'each',cost:7.04},
+    {name:'[28354] Imperial Knob, Antique Silver, 35mm',category:'hardware',supplier:'HPP',unit:'each',cost:4.28},
+    {name:'[14210] Knob, Chrome, 30mm',category:'hardware',supplier:'HPP',unit:'each',cost:1.24},
+    {name:'[76740] Mellizo Handle, Brushed Nickel/Chrome, 192mm',category:'hardware',supplier:'HPP',unit:'each',cost:12.55},
+    {name:'[93540] Mellizo Handle, Brushed Nickel/Chrome, 320mm',category:'hardware',supplier:'HPP',unit:'each',cost:15.46},
+    {name:'[60784] Milan Handle, Knurled Black, 128mm',category:'hardware',supplier:'HPP',unit:'each',cost:3.72},
+    {name:'[06147] Milan Handle, Knurled Brushed Nickel, 128mm',category:'hardware',supplier:'HPP',unit:'each',cost:3.72},
+    {name:'[72678] Milan Knob, Knurled Black, 25mm',category:'hardware',supplier:'HPP',unit:'each',cost:2.08},
+    {name:'[85906] Milan Knob, Knurled Brushed Nickel, 25mm',category:'hardware',supplier:'HPP',unit:'each',cost:2.08},
+    {name:'[38181] Ojo Handle, Brushed Nickel/Black, 192mm',category:'hardware',supplier:'HPP',unit:'each',cost:11.67},
+    {name:'[32937] Ojo Handle, Brushed Nickel/Chrome, 192mm',category:'hardware',supplier:'HPP',unit:'each',cost:11.67},
+    {name:'[18093] Ojo Handle, Chrome/Black, 192mm',category:'hardware',supplier:'HPP',unit:'each',cost:11.67},
+    {name:'[83558] Rounded Knob, Brushed Nickel, 35mm',category:'hardware',supplier:'HPP',unit:'each',cost:2.89},
+    {name:'[86836] Ancona Bow Handle, American Black Copper, 160mm',category:'hardware',supplier:'HPP',unit:'each',cost:2.37},
+    {name:'[51366] Ancona Bow Handle, American Black Copper, 320mm',category:'hardware',supplier:'HPP',unit:'each',cost:5.63},
+    {name:'[56216] Girona Handle, Copper, 160mm',category:'hardware',supplier:'HPP',unit:'each',cost:6.07},
+    {name:'[07698] Girona Handle, Copper, 320mm',category:'hardware',supplier:'HPP',unit:'each',cost:10.32},
+    {name:'[34395] Minimo Handle, Brushed Brass, 160mm',category:'hardware',supplier:'HPP',unit:'each',cost:3.64},
+    {name:'[68498] Palermo Half Moon Cup Handle, Satin Brass, 64mm',category:'hardware',supplier:'HPP',unit:'each',cost:4.33},
+    {name:'[30885] Perugia Bar Handle Ribbed, Satin Brass, 128mm',category:'hardware',supplier:'HPP',unit:'each',cost:4.24},
+    {name:'[75618] Perugia Bar Handle Ribbed, Satin Brass, 192mm',category:'hardware',supplier:'HPP',unit:'each',cost:4.86},
+    {name:'[91062] Perugia Half Moon Cup Handle Ribbed, Satin Brass, 64mm',category:'hardware',supplier:'HPP',unit:'each',cost:3.91},
+    {name:'[71614] Perugia Knob + Back Plate Ribbed, Satin Brass, 96mm',category:'hardware',supplier:'HPP',unit:'each',cost:4.24},
+    {name:'[43642] Perugia Knob Ribbed, Satin Brass, 30mm',category:'hardware',supplier:'HPP',unit:'each',cost:3.17},
+    {name:'[74308] Perugia Shell Handle Ribbed, Satin Brass, 64mm',category:'hardware',supplier:'HPP',unit:'each',cost:4.33},
+    {name:'[18487] Ravenna Half Moon Cup Handle, Black, 64mm',category:'hardware',supplier:'HPP',unit:'each',cost:2.49},
+    {name:'[69362] Strapped Bar Handle, Brushed Brass, 128mm',category:'hardware',supplier:'HPP',unit:'each',cost:4.10},
+    {name:'[04449] Strapped Bar Handle, Brushed Brass, 224mm',category:'hardware',supplier:'HPP',unit:'each',cost:4.74},
+    {name:'[96241] Weybridge Handle, Brushed Satin Brass, 160mm',category:'hardware',supplier:'HPP',unit:'each',cost:2.75},
+    {name:'[89297] Weybridge Handle, Brushed Satin Brass, 256mm',category:'hardware',supplier:'HPP',unit:'each',cost:5.29},
+    {name:'[17638] Weybridge Handle, Brushed Satin Nickel, 160mm',category:'hardware',supplier:'HPP',unit:'each',cost:2.75},
+    {name:'[56659] Weybridge Handle, Brushed Satin Nickel, 256mm',category:'hardware',supplier:'HPP',unit:'each',cost:5.29},
+    {name:'[32747] Weybridge Handle, Chrome, 160mm',category:'hardware',supplier:'HPP',unit:'each',cost:2.75},
+    {name:'[70327] Weybridge Handle, Chrome, 256mm',category:'hardware',supplier:'HPP',unit:'each',cost:5.29},
+    {name:'[26523] Weybridge Handle, Matt Black, 160mm',category:'hardware',supplier:'HPP',unit:'each',cost:2.75},
+    {name:'[33529] Weybridge Handle, Matt Black, 256mm',category:'hardware',supplier:'HPP',unit:'each',cost:5.29},
+    {name:'[73426] Banbury Handle & Plate, Brush Satin Brass, 128mm',category:'hardware',supplier:'HPP',unit:'each',cost:14.38},
+    {name:'[51196] Banbury Handle & Plate, Chrome, 128mm',category:'hardware',supplier:'HPP',unit:'each',cost:14.38},
+    {name:'[13163] Banbury Knob & Plate, Brush Satin Brass, 32mm',category:'hardware',supplier:'HPP',unit:'each',cost:8.04},
+    {name:'[28978] Banbury Knob & Plate, Chrome, 32mm',category:'hardware',supplier:'HPP',unit:'each',cost:8.04},
+    {name:'[56972] Camden Handle, Matt Black, 160mm',category:'hardware',supplier:'HPP',unit:'each',cost:3.15},
+    {name:'[21268] Camden Handle, Matt Black, 320mm',category:'hardware',supplier:'HPP',unit:'each',cost:5.39},
+    {name:'[82644] Camden Rectangular Handle, Matt Black, 59mm',category:'hardware',supplier:'HPP',unit:'each',cost:2.62},
+    {name:'[99621] Kensington Handle, Matt Black, 100mm',category:'hardware',supplier:'HPP',unit:'each',cost:2.91},
+    {name:'[00980] Kensington Handle, Matt Black, 200mm',category:'hardware',supplier:'HPP',unit:'each',cost:5.21},
+    {name:'[51212] Kensington Handle, Satin Brass, 100mm',category:'hardware',supplier:'HPP',unit:'each',cost:3.82},
+    {name:'[68536] Kensington Handle, Satin Brass, 200mm',category:'hardware',supplier:'HPP',unit:'each',cost:5.76},
+    {name:'[11276] Knurled Aluminium Handle, Black, 160mm',category:'hardware',supplier:'HPP',unit:'each',cost:4.00},
+    {name:'[77849] Knurled Aluminium Handle, Black, 320mm',category:'hardware',supplier:'HPP',unit:'each',cost:6.18},
+    {name:'[11115] Knurled Aluminium Handle, Satin Brass, 160mm',category:'hardware',supplier:'HPP',unit:'each',cost:4.00},
+    {name:'[07252] Knurled Aluminium Handle, Satin Brass, 320mm',category:'hardware',supplier:'HPP',unit:'each',cost:6.18},
+    {name:'[85484] Knurled Aluminium Knob, Black, 30mm',category:'hardware',supplier:'HPP',unit:'each',cost:2.46},
+    {name:'[25355] Knurled Aluminium Knob, Satin Brass, 30mm',category:'hardware',supplier:'HPP',unit:'each',cost:2.46},
+    {name:'[50472] Monmouth Cup Handle, American Bronze, 64mm',category:'hardware',supplier:'HPP',unit:'each',cost:6.37},
+    {name:'[47063] Monmouth Knob, American Bronze, 38mm',category:'hardware',supplier:'HPP',unit:'each',cost:4.84},
+    {name:'[14815] Slim D Handle, Matt Black, 160mm',category:'hardware',supplier:'HPP',unit:'each',cost:2.71},
+    {name:'[70353] Slim D Handle, Matt Black, 320mm',category:'hardware',supplier:'HPP',unit:'each',cost:4.19},
+    {name:'[06733] Windsor Knob, Matt Black, 38mm',category:'hardware',supplier:'HPP',unit:'each',cost:2.66},
+    {name:'[69059] Windsor Knob, Satin Brass, 38mm',category:'hardware',supplier:'HPP',unit:'each',cost:3.72},
+    {name:'[68363] Windsor Shell Handle, Matt Black, 96mm',category:'hardware',supplier:'HPP',unit:'each',cost:3.84},
+    {name:'[39101] Windsor Shell Handle, Satin Brass, 96mm',category:'hardware',supplier:'HPP',unit:'each',cost:4.95},
+    {name:'[85002] Bergamo Handle, Matt Black, 160mm',category:'hardware',supplier:'HPP',unit:'each',cost:5.07},
+    {name:'[56127] Bergamo Handle, Matt Brushed Bronze, 160mm',category:'hardware',supplier:'HPP',unit:'each',cost:7.49},
+    {name:'[17316] Bergamo Handle, Polished Chrome, 160mm',category:'hardware',supplier:'HPP',unit:'each',cost:6.59},
+    {name:'[42220] Bergamo Knob, Matt Black, 30mm',category:'hardware',supplier:'HPP',unit:'each',cost:3.78},
+    {name:'[35344] Bergamo Knob, Matt Brushed Bronze, 30mm',category:'hardware',supplier:'HPP',unit:'each',cost:4.59},
+    {name:'[33128] Bergamo Knob, Polished Chrome, 30mm',category:'hardware',supplier:'HPP',unit:'each',cost:4.73},
+    {name:'[16230] Florence Handle, Aged Brass, 160mm',category:'hardware',supplier:'HPP',unit:'each',cost:7.69},
+    {name:'[73938] Florence Handle, Antique Bronze, 160mm',category:'hardware',supplier:'HPP',unit:'each',cost:7.69},
+    {name:'[89711] Florence Handle, Matt Black, 160mm',category:'hardware',supplier:'HPP',unit:'each',cost:6.78},
+    {name:'[68780] Florence Handle, Stainless, 160mm',category:'hardware',supplier:'HPP',unit:'each',cost:7.69},
+    {name:'[93330] Florence T Bar, Aged Brass, 70mm',category:'hardware',supplier:'HPP',unit:'each',cost:4.65},
+    {name:'[58768] Florence T Bar, Antique Bronze, 70mm',category:'hardware',supplier:'HPP',unit:'each',cost:4.65},
+    {name:'[81501] Florence T Bar, Matt Black, 70mm',category:'hardware',supplier:'HPP',unit:'each',cost:3.90},
+    {name:'[80181] Florence T Bar, Stainless, 70mm',category:'hardware',supplier:'HPP',unit:'each',cost:4.65},
+    {name:'[59348] Malaga Handle, Bronze, 160mm',category:'hardware',supplier:'HPP',unit:'each',cost:7.19},
+    {name:'[65910] Malaga Handle, Bronze, 256mm',category:'hardware',supplier:'HPP',unit:'each',cost:8.89},
+    {name:'[41021] Malaga Handle, Satin Black, 160mm',category:'hardware',supplier:'HPP',unit:'each',cost:7.19},
+    {name:'[29450] Malaga Handle, Satin Black, 256mm',category:'hardware',supplier:'HPP',unit:'each',cost:8.89},
+    {name:'[38603] Malaga Knob, Bronze, 45mm',category:'hardware',supplier:'HPP',unit:'each',cost:4.76},
+    {name:'[97082] Malaga Knob, Satin Black, 45mm',category:'hardware',supplier:'HPP',unit:'each',cost:4.76},
+    {name:'[14899] Rimini Knob, Aged Brass, 30mm',category:'hardware',supplier:'HPP',unit:'each',cost:3.59},
+    {name:'[54457] Rimini Knob, Antique Bronze, 30mm',category:'hardware',supplier:'HPP',unit:'each',cost:3.59},
+    {name:'[03370] Rimini Knob, Matt Black, 30mm',category:'hardware',supplier:'HPP',unit:'each',cost:3.27},
+    {name:'[40463] Rimini Knob, Stainless, 30mm',category:'hardware',supplier:'HPP',unit:'each',cost:3.59},
+    {name:'[12245] Rome Handle, Aged Brass, 160mm',category:'hardware',supplier:'HPP',unit:'each',cost:7.12},
+    {name:'[26370] Rome Handle, Antique Bronze, 160mm',category:'hardware',supplier:'HPP',unit:'each',cost:7.12},
+    {name:'[94938] Rome Handle, Matt Black, 160mm',category:'hardware',supplier:'HPP',unit:'each',cost:6.36},
+    {name:'[51012] Rome Handle, Stainless Steel, 160mm',category:'hardware',supplier:'HPP',unit:'each',cost:7.12},
+    {name:'[88532] Calgary Cup Handle, American Bronze, 128mm',category:'hardware',supplier:'HPP',unit:'each',cost:9.13},
+    {name:'[78984] Calgary Cup Handle, Brush Satin Brass, 128mm',category:'hardware',supplier:'HPP',unit:'each',cost:10.17},
+    {name:'[62351] Calgary Cup Handle, Brush Satin Nickel, 128mm',category:'hardware',supplier:'HPP',unit:'each',cost:10.24},
+    {name:'[03434] Calgary Knob, American Bronze, 40mm',category:'hardware',supplier:'HPP',unit:'each',cost:7.38},
+    {name:'[82570] Calgary Knob, Brush Satin Brass, 40mm',category:'hardware',supplier:'HPP',unit:'each',cost:7.42},
+    {name:'[53385] Calgary Knob, Brush Satin Nickel, 40mm',category:'hardware',supplier:'HPP',unit:'each',cost:7.36},
+    {name:'[54211] Deco Handle, Black, 160mm',category:'hardware',supplier:'HPP',unit:'each',cost:4.74},
+    {name:'[95583] Deco Handle, Black, 320mm',category:'hardware',supplier:'HPP',unit:'each',cost:8.02},
+    {name:'[48696] Deco Handle, Satin Brass, 160mm',category:'hardware',supplier:'HPP',unit:'each',cost:5.25},
+    {name:'[54744] Deco Handle, Satin Brass, 320mm',category:'hardware',supplier:'HPP',unit:'each',cost:9.02},
+    {name:'[51004] Venice Handle Back Plate, Aged Brass, 222mm',category:'hardware',supplier:'HPP',unit:'each',cost:3.32},
+    {name:'[52261] Venice Handle Back Plate, Antique Bronze, 222mm',category:'hardware',supplier:'HPP',unit:'each',cost:3.32},
+    {name:'[36477] Venice Handle Back Plate, Matt Black, 222mm',category:'hardware',supplier:'HPP',unit:'each',cost:2.74},
+    {name:'[49567] Venice Handle Back Plate, Stainless, 222mm',category:'hardware',supplier:'HPP',unit:'each',cost:3.32},
+    {name:'[41805] Venice Handle, Aged Brass, 192mm',category:'hardware',supplier:'HPP',unit:'each',cost:9.81},
+    {name:'[96551] Venice Handle, Antique Bronze, 192mm',category:'hardware',supplier:'HPP',unit:'each',cost:9.81},
+    {name:'[53992] Venice Handle, Matt Black, 192mm',category:'hardware',supplier:'HPP',unit:'each',cost:9.04},
+    {name:'[09869] Venice Handle, Stainless, 192mm',category:'hardware',supplier:'HPP',unit:'each',cost:9.81},
+    {name:'[37294] Venice Knob Back Plate, Aged Brass, 42mm',category:'hardware',supplier:'HPP',unit:'each',cost:1.74},
+    {name:'[18498] Venice Knob Back Plate, Antique Bronze, 42mm',category:'hardware',supplier:'HPP',unit:'each',cost:1.74},
+    {name:'[89953] Venice Knob Back Plate, Matt Black, 42mm',category:'hardware',supplier:'HPP',unit:'each',cost:1.43},
+    {name:'[65091] Venice Knob Back Plate, Stainless, 42mm',category:'hardware',supplier:'HPP',unit:'each',cost:1.74},
+    {name:'[73438] Venice Knob, Aged Brass, 33mm',category:'hardware',supplier:'HPP',unit:'each',cost:3.76},
+    {name:'[51362] Venice Knob, Antique Bronze, 33mm',category:'hardware',supplier:'HPP',unit:'each',cost:3.76},
+    {name:'[82390] Venice Knob, Matt Black, 33mm',category:'hardware',supplier:'HPP',unit:'each',cost:3.65},
+    {name:'[98120] Venice Knob, Stainless, 33mm',category:'hardware',supplier:'HPP',unit:'each',cost:3.76},
+    {name:'[88522] Venice T Bar Back Plate, Aged Brass, 72mm',category:'hardware',supplier:'HPP',unit:'each',cost:1.74},
+    {name:'[28130] Venice T Bar Back Plate, Antique Bronze, 72mm',category:'hardware',supplier:'HPP',unit:'each',cost:1.74},
+    {name:'[33984] Venice T Bar Back Plate, Matt Black, 72mm',category:'hardware',supplier:'HPP',unit:'each',cost:1.50},
+    {name:'[57354] Venice T Bar Back Plate, Stainless, 72mm',category:'hardware',supplier:'HPP',unit:'each',cost:1.74},
+    {name:'[92194] Venice T Bar, Aged Brass, 72mm',category:'hardware',supplier:'HPP',unit:'each',cost:6.23},
+    {name:'[56099] Venice T Bar, Antique Bronze, 72mm',category:'hardware',supplier:'HPP',unit:'each',cost:6.23},
+    {name:'[25357] Venice T Bar, Matt Black, 72mm',category:'hardware',supplier:'HPP',unit:'each',cost:5.66},
+    {name:'[79808] Venice T Bar, Stainless, 72mm',category:'hardware',supplier:'HPP',unit:'each',cost:6.23},
+  ];
+
+  // Insert in batches of 50 to avoid request size limits
+  const batchSize = 50;
+  for (let i = 0; i < HPP_SEED.length; i += batchSize) {
+    const batch = HPP_SEED.slice(i, i + batchSize).map(item => ({ id: uid(), ...item }));
+    await db('POST', 'materials', batch);
+  }
+}
+
+// ── Init ──────────────────────────────────────────────────────────────────
+document.getElementById('q-date').value = new Date().toISOString().slice(0,10);
+loadAll();
+</script>
+</body>
+</html>
